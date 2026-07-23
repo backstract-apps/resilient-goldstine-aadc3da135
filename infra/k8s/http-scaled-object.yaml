@@ -1,0 +1,24 @@
+kind: HTTPScaledObject
+apiVersion: http.keda.sh/v1alpha1
+metadata:
+  name: resilient-goldstine-aadc3da135-scaler
+  namespace: apps-dev
+spec:
+  hosts:
+    - cc1fbde45ead-in-south-01.mayson.dev
+  pathPrefixes:
+    - /us-west-2-backstractelb-93d4ee-coll-e8ba979ed8f9450fbdfa11aa7d5a60b9/ # e.g. /infallible-naveen-... resilient-goldstine-aadc3da135/
+  scaleTargetRef:
+    name: resilient-goldstine-aadc3da135-depl
+    kind: Deployment
+    apiVersion: apps/v1
+    service: resilient-goldstine-aadc3da135-srv # e.g. coll-8a2a...-srv
+    port: 80
+  replicas:
+    min: 0
+    max: 10
+  scaledownPeriod: 604800 #inseconds
+  scalingMetric:
+    requestRate:
+      targetValue: 100
+      window: 1m
